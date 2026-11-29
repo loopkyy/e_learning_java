@@ -6,7 +6,7 @@ import java.sql.SQLException;
 
 public class KoneksiDB {
 
-    private static final String URL  = "jdbc:mysql://localhost:3306/pkbm_alimutamad_praktikum"
+    private static final String URL  = "jdbc:mysql://localhost:3306/pkbm_alimutamad"
             + "?useSSL=false&serverTimezone=Asia/Jakarta&autoReconnect=true";
     private static final String USER = "root";
     private static final String PASS = "";
