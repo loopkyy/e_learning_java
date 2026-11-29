@@ -553,29 +553,7 @@ public class DashboardKepalaView extends javax.swing.JFrame {
     // UTIL IKON
     // =====================================================================
     private javax.swing.ImageIcon gantiWarnaIkon(String namaFile, Color warnaBaru) {
-        try {
-            String folderUtama = "src/main/java/elearning/resources/images/";
-            java.io.File fileGambar = new java.io.File(folderUtama + namaFile);
-
-            if (!fileGambar.exists()) {
-                System.out.println("WARNING: Icon gak ketemu di: " + fileGambar.getAbsolutePath());
-                return null;
-            }
-
-            java.awt.image.BufferedImage imgAsli = javax.imageio.ImageIO.read(fileGambar);
-            java.awt.image.BufferedImage res = new java.awt.image.BufferedImage(
-                    imgAsli.getWidth(), imgAsli.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
-            java.awt.Graphics2D g = res.createGraphics();
-            g.drawImage(imgAsli, 0, 0, null);
-            g.setComposite(java.awt.AlphaComposite.SrcAtop);
-            g.setColor(warnaBaru);
-            g.fillRect(0, 0, imgAsli.getWidth(), imgAsli.getHeight());
-            g.dispose();
-            return new javax.swing.ImageIcon(res);
-        } catch (Exception e) {
-            System.out.println("Error baca gambar: " + e.getMessage());
-            return null;
-        }
+        return util.IconHelper.gantiWarnaIkon(namaFile, warnaBaru);
     }
 
     // =====================================================================

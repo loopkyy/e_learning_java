@@ -131,13 +131,7 @@ public class CetakRapor {
             JRDesignBand title = new JRDesignBand();
             title.setHeight(110);
 
-            InputStream logoStream = null;
-            java.io.File fileLogo = new java.io.File("src/main/java/elearning/resources/images/Logo pkbm.png");
-            if (fileLogo.exists()) {
-                logoStream = new java.io.FileInputStream(fileLogo);
-            } else {
-                System.out.println("WARNING: File logo GAK KETEMU di path: " + fileLogo.getAbsolutePath());
-            }
+            InputStream logoStream = util.IconHelper.getImageStream("Logo pkbm.png");
 
             if (logoStream != null) {
                 JRDesignImage imgLogo = new JRDesignImage(design);

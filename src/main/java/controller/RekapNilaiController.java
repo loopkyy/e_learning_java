@@ -97,7 +97,7 @@ private double getNilaiTugas(String nama, String mapel) {
                  "WHERE UPPER(ts.nama_siswa) = UPPER(?) " +
                  "AND UPPER(t.mapel) = UPPER(?)";
 
-    try (java.sql.Connection c = config.KoneksiDB.getConnection();
+    try (java.sql.Connection c = config.KoneksiDB.createNewConnection();
          java.sql.PreparedStatement ps = c.prepareStatement(sql)) {
         ps.setString(1, namaTrim);
         ps.setString(2, mapelTrim);
@@ -182,6 +182,7 @@ private double getNilaiTugas(String nama, String mapel) {
         }
     }
 
+    // Menghitung nilai akhir (10% Absen + 20% UTS + 30% UAS + 40% Tugas) dan merilis ke rekap_nilai
     public void simpanRekapGlobal() {
         String paket = (String) view.getCbxPilihPaket().getSelectedItem();
         String mapel = (String) view.getCbxPilihMapel().getSelectedItem();

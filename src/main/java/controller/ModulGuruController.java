@@ -134,6 +134,7 @@ public class ModulGuruController {
         view.getTxtLinkMateri().putClientProperty("JComponent.outline", null);
     }
 
+    // Memvalidasi input form materi baru (file/link) lalu menyimpannya ke database
     private void prosesRilisMateriBaru() {
         resetOutlineForm();
 
@@ -313,6 +314,7 @@ public class ModulGuruController {
         return null;
     }
 
+    // Membuka modal edit untuk memperbarui data modul yang dipilih di tabel
     private void editModulTerpilih() {
         ModulModel m = getModulTerpilih();
         if (m == null) {
@@ -330,6 +332,7 @@ public class ModulGuruController {
         }
     }
 
+    // Menghapus modul yang dipilih di tabel setelah konfirmasi pengguna
     private void hapusModulTerpilih() {
         ModulModel m = getModulTerpilih();
         if (m == null) {

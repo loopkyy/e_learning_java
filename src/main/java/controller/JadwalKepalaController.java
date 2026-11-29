@@ -131,26 +131,26 @@ public class JadwalKepalaController {
        // Tambah
         btnTambah.addActionListener(e -> {
             try {
-                if (cbxGuru.getSelectedItem() == null) {
-                    JOptionPane.showMessageDialog(view, "⚠️ Tidak ada Guru untuk mapel ini!");
+                String paket = (String) cbxPaket.getSelectedItem();
+                String mapel = (String) cbxMapel.getSelectedItem();
+                String guru = (String) cbxGuru.getSelectedItem();
+                String hari = cbxHari.getSelectedItem().toString().startsWith("--") ? null : (String) cbxHari.getSelectedItem();
+                String tanggal = txtTanggal.getText().trim().isEmpty() ? null : txtTanggal.getText().trim();
+                String jamMulai = txtJamMulai.getText().trim();
+                String jamSelesai = txtJamSelesai.getText().trim();
+
+                if (!validasiInputJadwal(paket, mapel, guru, hari, tanggal, jamMulai, jamSelesai)) {
                     return;
                 }
-                // Di dalam btnTambah:
-        String paket = (String) cbxPaket.getSelectedItem();
-        String guru = (String) cbxGuru.getSelectedItem();
-        String hari = cbxHari.getSelectedItem().toString().startsWith("--") ? null : (String) cbxHari.getSelectedItem();
-        String tanggal = txtTanggal.getText().trim().isEmpty() ? null : txtTanggal.getText().trim();
-        String jamMulai = txtJamMulai.getText().trim();
-        String jamSelesai = txtJamSelesai.getText().trim();
 
-        if (isJadwalBentrok(paket, guru, hari, tanggal, jamMulai, jamSelesai, -1)) {
-            return;
-        }
+                if (isJadwalBentrok(paket, guru, hari, tanggal, jamMulai, jamSelesai, -1)) {
+                    return;
+                }
 
                 JadwalModel j = new JadwalModel(
                     paket,
-                    (String) cbxMapel.getSelectedItem(),
-                    (String) cbxGuru.getSelectedItem(),
+                    mapel,
+                    guru,
                     hari,
                     tanggal,
                     jamMulai,
@@ -168,27 +168,27 @@ public class JadwalKepalaController {
             int row = tableJadwal.getSelectedRow();
             if (row == -1) { JOptionPane.showMessageDialog(view, "Pilih jadwal dulu!"); return; }
             try {
-                if (cbxGuru.getSelectedItem() == null) {
-                    JOptionPane.showMessageDialog(view, "⚠️ Tidak ada Guru untuk mapel ini!");
+                int idJadwal = Integer.parseInt(tableJadwal.getValueAt(row, 0).toString());
+                String paket = (String) cbxPaket.getSelectedItem();
+                String mapel = (String) cbxMapel.getSelectedItem();
+                String guru = (String) cbxGuru.getSelectedItem();
+                String hari = cbxHari.getSelectedItem().toString().startsWith("--") ? null : (String) cbxHari.getSelectedItem();
+                String tanggal = txtTanggal.getText().trim().isEmpty() ? null : txtTanggal.getText().trim();
+                String jamMulai = txtJamMulai.getText().trim();
+                String jamSelesai = txtJamSelesai.getText().trim();
+
+                if (!validasiInputJadwal(paket, mapel, guru, hari, tanggal, jamMulai, jamSelesai)) {
                     return;
                 }
-                // Di dalam btnEdit:
-        int idJadwal = Integer.parseInt(tableJadwal.getValueAt(row, 0).toString());
-        String paket = (String) cbxPaket.getSelectedItem();
-        String guru = (String) cbxGuru.getSelectedItem();
-        String hari = cbxHari.getSelectedItem().toString().startsWith("--") ? null : (String) cbxHari.getSelectedItem();
-        String tanggal = txtTanggal.getText().trim().isEmpty() ? null : txtTanggal.getText().trim();
-        String jamMulai = txtJamMulai.getText().trim();
-        String jamSelesai = txtJamSelesai.getText().trim();
 
-        if (isJadwalBentrok(paket, guru, hari, tanggal, jamMulai, jamSelesai, idJadwal)) {
-            return;
-        }
+                if (isJadwalBentrok(paket, guru, hari, tanggal, jamMulai, jamSelesai, idJadwal)) {
+                    return;
+                }
 
                 JadwalModel j = new JadwalModel(
                     paket,
-                    (String) cbxMapel.getSelectedItem(),
-                    (String) cbxGuru.getSelectedItem(),
+                    mapel,
+                    guru,
                     hari,
                     tanggal,
                     jamMulai,
@@ -329,5 +329,53 @@ public class JadwalKepalaController {
             return true;
         }
         return false;
+    }
+
+    // Memvalidasi kelengkapan form jadwal serta format tanggal (dd-MM-yyyy) dan jam (HH:mm)
+    private boolean validasiInputJadwal(String paket, String mapel, String guru,
+                                        String hari, String tanggal,
+                                        String jamMulai, String jamSelesai) {
+        if (paket == null || paket.startsWith("--")) {
+            JOptionPane.showMessageDialog(view, "Silakan pilih Paket terlebih dahulu!", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (mapel == null || mapel.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Silakan pilih Mata Pelajaran terlebih dahulu!", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (guru == null || guru.trim().isEmpty()) {
+            JOptionPane.showMessageDialog(view, "⚠️ Tidak ada Guru untuk mapel ini!", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (hari == null && tanggal == null) {
+            JOptionPane.showMessageDialog(view, "Isi minimal Hari (rutin) atau Tanggal (spesifik)!", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        if (tanggal != null) {
+            try {
+                java.time.format.DateTimeFormatter fmtTgl = java.time.format.DateTimeFormatter.ofPattern("dd-MM-yyyy");
+                java.time.LocalDate.parse(tanggal, fmtTgl);
+            } catch (java.time.format.DateTimeParseException ex) {
+                JOptionPane.showMessageDialog(view, "⚠️ Format tanggal salah! Gunakan DD-MM-YYYY (contoh: 15-11-2026).", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
+        }
+        if (jamMulai.isEmpty() || jamSelesai.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Jam Mulai dan Jam Selesai wajib diisi!", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        try {
+            java.time.format.DateTimeFormatter fmtJam = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+            java.time.LocalTime tMulai = java.time.LocalTime.parse(jamMulai, fmtJam);
+            java.time.LocalTime tSelesai = java.time.LocalTime.parse(jamSelesai, fmtJam);
+            if (!tSelesai.isAfter(tMulai)) {
+                JOptionPane.showMessageDialog(view, "Jam Selesai harus lebih besar dari Jam Mulai!", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+                return false;
+            }
+        } catch (java.time.format.DateTimeParseException ex) {
+            JOptionPane.showMessageDialog(view, "⚠️ Format jam salah! Gunakan HH:mm (contoh: 08:00).", "Validasi Jadwal", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        return true;
     }
 }

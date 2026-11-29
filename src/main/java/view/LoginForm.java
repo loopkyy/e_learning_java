@@ -16,6 +16,7 @@ import javax.swing.JTextField;
 public class LoginForm extends javax.swing.JFrame {
 
     private JButton btnLupaPassword;
+    private JButton btnRegister;
 
     public LoginForm() {
         try {
@@ -28,16 +29,12 @@ public class LoginForm extends javax.swing.JFrame {
 
         // SETUP LOGO
         try {
-            java.io.File fileLogo = new java.io.File("src/main/java/elearning/resources/images/Logo pkbm.png");
-            if (fileLogo.exists()) {
-                javax.swing.ImageIcon iconSource = new javax.swing.ImageIcon(fileLogo.getAbsolutePath());
-                int lebarLabel = lblLogo.getPreferredSize().width;
-                int tinggiLabel = lblLogo.getPreferredSize().height;
-                java.awt.Image imgResize = iconSource.getImage().getScaledInstance(lebarLabel, tinggiLabel, java.awt.Image.SCALE_SMOOTH);
-                lblLogo.setIcon(new javax.swing.ImageIcon(imgResize));
+            int lebarLabel = lblLogo.getPreferredSize().width;
+            int tinggiLabel = lblLogo.getPreferredSize().height;
+            javax.swing.ImageIcon iconLogo = util.IconHelper.loadScaledIcon("Logo pkbm.png", lebarLabel, tinggiLabel);
+            if (iconLogo != null) {
+                lblLogo.setIcon(iconLogo);
                 lblLogo.setText("");
-            } else {
-                System.out.println("WARNING: Logo gak ketemu di: " + fileLogo.getAbsolutePath());
             }
         } catch (Exception e) {
             System.err.println("Gagal sinkronisasi logo: " + e.getMessage());
@@ -62,9 +59,11 @@ public class LoginForm extends javax.swing.JFrame {
 
         btnBatal.putClientProperty("JButton.buttonType", "roundRect");
 
-        // Setup tombol Lupa Password di dalam panelsub
+        // Setup tombol Lupa Password & link Daftar di dalam panelsub
         setupLupaPassword();
     }
+
+  
 
     private void setupLupaPassword() {
         btnLupaPassword = new JButton("Lupa Password?");
@@ -80,9 +79,11 @@ public class LoginForm extends javax.swing.JFrame {
         panelsub.repaint();
     }
 
+    // Membuka dialog reset password dengan verifikasi username, nama lengkap, dan peran
     private void bukaDialogLupaPassword() {
         JTextField txtResetUser = new JTextField();
-        JComboBox<String> cbResetRole = new JComboBox<>(new String[]{"-- Pilih Peran --", "Siswa", "Guru", "Kepala"});
+        JTextField txtResetNama = new JTextField();
+        JComboBox<String> cbResetRole = new JComboBox<>(new String[]{"-- Pilih Peran --", "Siswa", "Guru"});
         JPasswordField txtPassBaru = new JPasswordField();
         JPasswordField txtKonfirmasiPass = new JPasswordField();
 
@@ -92,14 +93,16 @@ public class LoginForm extends javax.swing.JFrame {
         if (!txtUsername.getText().trim().isEmpty()) {
             txtResetUser.setText(txtUsername.getText().trim());
         }
-        if (cbRole.getSelectedIndex() > 0) {
+        if (cbRole.getSelectedIndex() > 0 && !"Kepala".equals(cbRole.getSelectedItem())) {
             cbResetRole.setSelectedItem(cbRole.getSelectedItem());
         }
 
         JPanel panelForm = new JPanel(new GridLayout(0, 1, 5, 6));
         panelForm.add(new JLabel("Username / NISN:"));
         panelForm.add(txtResetUser);
-        panelForm.add(new JLabel("Peran Akun:"));
+        panelForm.add(new JLabel("Nama Lengkap (sesuai akun):"));
+        panelForm.add(txtResetNama);
+        panelForm.add(new JLabel("Peran Akun (Kepala PKBM silakan hubungi admin DB):"));
         panelForm.add(cbResetRole);
         panelForm.add(new JLabel("Password Baru (min. 4 karakter):"));
         panelForm.add(txtPassBaru);
@@ -113,13 +116,14 @@ public class LoginForm extends javax.swing.JFrame {
         if (result != JOptionPane.OK_OPTION) return;
 
         String usn = txtResetUser.getText().trim();
+        String nama = txtResetNama.getText().trim();
         String role = cbResetRole.getSelectedItem().toString();
         String passBaru = new String(txtPassBaru.getPassword());
         String passKonf = new String(txtKonfirmasiPass.getPassword());
 
         // Validasi input form reset
-        if (usn.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Username / NISN tidak boleh kosong!", "Validasi Error", JOptionPane.WARNING_MESSAGE);
+        if (usn.isEmpty() || nama.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Username/NISN dan Nama Lengkap tidak boleh kosong!", "Validasi Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (role.equals("-- Pilih Peran --")) {
@@ -143,10 +147,11 @@ public class LoginForm extends javax.swing.JFrame {
             return;
         }
 
-        // Cek apakah akun ada & password baru tidak sama dengan password lama
+        // Cek apakah akun ada & nama cocok & password baru tidak sama dengan password lama
         Object[] userDitemukan = null;
         for (Object[] user : model.DataAkademik.DATABASE_USER) {
-            if (usn.equals(user[0]) && role.equals(user[3])) {
+            if (usn.equals(user[0]) && role.equals(user[3])
+                    && user[2] != null && nama.equalsIgnoreCase(user[2].toString().trim())) {
                 userDitemukan = user;
                 break;
             }
@@ -154,8 +159,8 @@ public class LoginForm extends javax.swing.JFrame {
 
         if (userDitemukan == null) {
             JOptionPane.showMessageDialog(this,
-                    "Akun dengan username '" + usn + "' (" + role + ") tidak ditemukan di database!",
-                    "Akun Tidak Ditemukan", JOptionPane.ERROR_MESSAGE);
+                    "Data akun tidak cocok atau tidak ditemukan di database!",
+                    "Verifikasi Gagal", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -340,6 +345,7 @@ public class LoginForm extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btnBatalActionPerformed
 
+    // Memvalidasi input login, mengecek kredensial ke database, lalu membuka dashboard sesuai role
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
     // Reset border outline error sebelum validasi ulang
         txtUsername.putClientProperty("JComponent.outline", null);

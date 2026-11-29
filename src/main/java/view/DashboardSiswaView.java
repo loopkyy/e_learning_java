@@ -263,27 +263,7 @@ public void refreshStatistikDashboardSiswa() {
     // =========================================================
 
     private javax.swing.ImageIcon gantiWarnaIkon(String namaFile, java.awt.Color warnaBaru) {
-        try {
-            String folderUtama = "src/main/java/elearning/resources/images/";
-            java.io.File fileGambar = new java.io.File(folderUtama + namaFile);
-            if (!fileGambar.exists()) {
-                System.out.println("Icon gak ketemu: " + fileGambar.getAbsolutePath());
-                return null;
-            }
-            java.awt.Image imgAsli = javax.imageio.ImageIO.read(fileGambar);
-            int w = imgAsli.getWidth(null);
-            int h = imgAsli.getHeight(null);
-            java.awt.image.BufferedImage imgSihir = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-            java.awt.Graphics2D g2 = imgSihir.createGraphics();
-            g2.drawImage(imgAsli, 0, 0, null);
-            g2.setComposite(java.awt.AlphaComposite.SrcAtop);
-            g2.setColor(warnaBaru);
-            g2.fillRect(0, 0, w, h);
-            g2.dispose();
-            return new javax.swing.ImageIcon(imgSihir);
-        } catch (Exception e) { 
-            return null; 
-        }
+        return util.IconHelper.gantiWarnaIkon(namaFile, warnaBaru);
     }
     // GETTER METHODS - ENCAPSULATION
     // [PBO: Encapsulation] Method publik untuk mengakses komponen private
@@ -538,7 +518,7 @@ public void refreshStatistikDashboardSiswa() {
         lblJudulHeader.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         lblJudulHeader.setText("Dashboard Utama");
 
-        btnKeluar.setIcon(new javax.swing.ImageIcon("C:\\Semester 2\\PBO\\PrakPBO_20250810067\\project\\src\\main\\java\\elearning\\resources\\images\\exit.png")); // NOI18N
+        btnKeluar.setIcon(util.IconHelper.loadIcon("exit.png")); // NOI18N
         btnKeluar.setText("Keluar");
         btnKeluar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -604,7 +584,7 @@ public void refreshStatistikDashboardSiswa() {
         });
 
         lblIconMateri.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblIconMateri.setIcon(new javax.swing.ImageIcon("C:\\Semester 2\\PBO\\PrakPBO_20250810067\\project\\src\\main\\java\\elearning\\resources\\images\\book_icon.png")); // NOI18N
+        lblIconMateri.setIcon(util.IconHelper.loadIcon("book_icon.png")); // NOI18N
         lblIconMateri.setBorder(javax.swing.BorderFactory.createEmptyBorder(1, 10, 1, 1));
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);

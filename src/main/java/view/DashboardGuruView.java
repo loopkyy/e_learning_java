@@ -226,30 +226,7 @@ public void refreshStatistikDashboardGuru() {
     }
 }
        private javax.swing.ImageIcon gantiWarnaIkon(String namaFile, java.awt.Color warnaBaru) {
-        try {
-            // PAKE CARA INI (Nembak langsung folder fisik)
-            String folderUtama = "src/main/java/elearning/resources/images/";
-            java.io.File fileGambar = new java.io.File(folderUtama + namaFile);
-            
-            if (!fileGambar.exists()) {
-                System.out.println("WARNING: File icon gak ketemu di: " + fileGambar.getAbsolutePath());
-                return null;
-            }
-            
-            java.awt.image.BufferedImage imgAsli = javax.imageio.ImageIO.read(fileGambar);
-            java.awt.image.BufferedImage imgSihir = new java.awt.image.BufferedImage(
-                imgAsli.getWidth(), imgAsli.getHeight(), java.awt.image.BufferedImage.TYPE_INT_ARGB);
-            java.awt.Graphics2D g2 = imgSihir.createGraphics();
-            g2.drawImage(imgAsli, 0, 0, null);
-            g2.setComposite(java.awt.AlphaComposite.SrcAtop);
-            g2.setColor(warnaBaru);
-            g2.fillRect(0, 0, imgAsli.getWidth(), imgAsli.getHeight());
-            g2.dispose();
-            return new javax.swing.ImageIcon(imgSihir);
-        } catch (Exception e) { 
-            System.out.println("Error baca gambar: " + e.getMessage());
-            return null; 
-        }
+        return util.IconHelper.gantiWarnaIkon(namaFile, warnaBaru);
     }
     // ==================== PANEL ABSEN SAYA (Opsi C) ====================
 private void tambahHalamanAbsenSaya() {

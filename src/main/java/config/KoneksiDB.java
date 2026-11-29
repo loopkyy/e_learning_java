@@ -6,13 +6,14 @@ import java.sql.SQLException;
 
 public class KoneksiDB {
 
-    private static final String URL  = "jdbc:mysql://localhost:3306/pkbm_alimutamad"
+    private static final String URL  = "jdbc:mysql://localhost:3306/pkbm_alimutamad_praktikum"
             + "?useSSL=false&serverTimezone=Asia/Jakarta&autoReconnect=true";
     private static final String USER = "root";
     private static final String PASS = "";
 
     private static Connection conn;
 
+    // Mengambil koneksi tunggal MySQL (membuat ulang jika null, tertutup, atau tidak valid)
     public static synchronized Connection getConnection() {
         try {
             if (conn == null || conn.isClosed() || !conn.isValid(2)) {
@@ -28,6 +29,7 @@ public class KoneksiDB {
         return conn;
     }
 
+    // Membuat koneksi baru terpisah (dipakai untuk proses background seperti JasperReports)
     public static Connection createNewConnection() throws SQLException {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");

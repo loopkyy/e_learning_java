@@ -139,7 +139,7 @@ public class TugasGuruController {
 
         view.getBtnBrowseTugas().addActionListener(e -> {
             try {
-                File folder = new File("C:\\ModulElearning\\");
+                File folder = new File(System.getProperty("user.home"), "ModulElearning");
                 if (!folder.exists()) folder.mkdirs();
 
                 String[] templates = {"PG Only", "Essay Only", "Campuran (PG + Essay)"};
@@ -153,7 +153,7 @@ public class TugasGuruController {
                 String templateName = "";
 
                 if (pilihan == 0) {
-                    fileTemplate = new File("C:\\ModulElearning\\template_tugas_pg.txt");
+                    fileTemplate = new File(folder, "template_tugas_pg.txt");
                     templateName = "PG Only";
                     try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileTemplate))) {
                         writer.write("[SOAL] Contoh soal pilihan ganda?\n");
@@ -164,14 +164,14 @@ public class TugasGuruController {
                         writer.write("[KUNCI] A\n\n");
                     }
                 } else if (pilihan == 1) {
-                    fileTemplate = new File("C:\\ModulElearning\\template_tugas_essay.txt");
+                    fileTemplate = new File(folder, "template_tugas_essay.txt");
                     templateName = "Essay Only";
                     try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileTemplate))) {
                         writer.write("[ESSAY] Contoh soal essay pertama?\n\n");
                         writer.write("[ESSAY] Contoh soal essay kedua?\n");
                     }
                 } else if (pilihan == 2) {
-                    fileTemplate = new File("C:\\ModulElearning\\template_tugas_campuran.txt");
+                    fileTemplate = new File(folder, "template_tugas_campuran.txt");
                     templateName = "Campuran (PG + Essay)";
                     try (BufferedWriter writer = new BufferedWriter(new FileWriter(fileTemplate))) {
                         writer.write("[SOAL] Contoh PG?\n[A] A\n[B] B\n[C] C\n[D] D\n[KUNCI] A\n\n");
