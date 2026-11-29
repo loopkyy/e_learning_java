@@ -14,7 +14,7 @@ import java.awt.geom.RoundRectangle2D;
  */
 public class StatCard extends JPanel {
 
-    public enum Tipe { SISWA, GURU, NILAI, GENERIC }
+    public enum Tipe { SISWA, GURU, NILAI, GENERIC, TUGAS }
 
     private final Tipe tipe;
     private final String judul;
@@ -129,7 +129,8 @@ public class StatCard extends JPanel {
         // 9. Grafik Statistik Java 2D sesuai tipe
         switch (tipe) {
             case SISWA   -> paintDonutRing(g2, w - 102, h / 2 - 36, 76);
-            case GURU    -> paintProgressBar(g2, w, h);
+            case GURU    -> paintProgressBar(g2, w, h, "Hadir");
+            case TUGAS   -> paintProgressBar(g2, w, h, "Selesai");
             case NILAI   -> paintSemiCircleGauge(g2, w - 135, h - 92, 110);
             case GENERIC -> paintSplitComparisonBar(g2, w, h);
         }
@@ -159,6 +160,12 @@ public class StatCard extends JPanel {
                 g2.drawRect(cx - 10, cy - 8, 20, 13);
                 g2.drawLine(cx - 7, cy + 9, cx + 7, cy + 9);
                 g2.drawLine(cx, cy + 5, cx, cy + 9);
+            }
+            case TUGAS -> {
+                // Ikon dokumen tugas mini
+                g2.drawRoundRect(cx - 7, cy - 9, 14, 18, 3, 3);
+                g2.drawLine(cx - 4, cy - 3, cx + 4, cy - 3);
+                g2.drawLine(cx - 4, cy + 2, cx + 4, cy + 2);
             }
             case NILAI -> drawStar(g2, cx, cy, 10, 5);
             case GENERIC -> {
@@ -204,8 +211,8 @@ public class StatCard extends JPanel {
         g2.drawString(teks, tx, ty);
     }
 
-    // ==== 2. PROGRESS BAR 2D (Kehadiran Guru) ====
-    private void paintProgressBar(Graphics2D g2, int w, int h) {
+    // ==== 2. PROGRESS BAR 2D (Kehadiran Guru / Progres Tugas) ====
+    private void paintProgressBar(Graphics2D g2, int w, int h, String labelSuffix) {
         int barX = 22;
         int barW = w - 44;
         int barH = 10;
@@ -222,7 +229,7 @@ public class StatCard extends JPanel {
         }
 
         // Label persen di kanan atas bar
-        String pct = String.format("%.0f%% Hadir", currentProgress * 100);
+        String pct = String.format("%.0f%% %s", currentProgress * 100, labelSuffix);
         g2.setFont(new Font("Segoe UI", Font.BOLD, 11));
         g2.setColor(accentColor.darker());
         FontMetrics fm = g2.getFontMetrics();

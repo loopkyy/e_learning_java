@@ -49,7 +49,7 @@ public class CetakRapor {
      * @return JasperPrint jika berhasil, null jika rapor belum diterbitkan.
      * @throws Exception jika terjadi error Jasper / DB.
      */
-  public static JasperPrint siapkanRapor(String nisnSiswa) throws Exception {
+    public static JasperPrint siapkanRapor(String nisnSiswa) throws Exception {
 
         // 1. VALIDASI STATUS TERBIT
         if (!dao.PengaturanDAO.isRaporDiterbitkan()) {
@@ -90,11 +90,6 @@ public class CetakRapor {
             paramKepala.setValueClass(String.class);
             design.addParameter(paramKepala);
 
-            JRDesignParameter paramGuru = new JRDesignParameter();
-            paramGuru.setName("NAMA_Guru");
-            paramGuru.setValueClass(String.class);
-            design.addParameter(paramGuru);
-
             JRDesignQuery query = new JRDesignQuery();
             query.setText("SELECT u.username AS nisn, u.nama, u.paket, m.nama_mapel AS mapel, "
                     + "COALESCE(r.nilai_akhir, 0) AS nilai_akhir "
@@ -129,7 +124,7 @@ public class CetakRapor {
 
             // ================= TITLE =================
             JRDesignBand title = new JRDesignBand();
-            title.setHeight(110);
+            title.setHeight(114);
 
             InputStream logoStream = util.IconHelper.getImageStream("Logo pkbm.png");
 
@@ -150,8 +145,8 @@ public class CetakRapor {
             textYayasan.setText("YAYASAN PENDIDIKAN NONFORMAL & KESETARAAN");
             textYayasan.setX(75);
             textYayasan.setY(0);
-            textYayasan.setWidth(450);
-            textYayasan.setHeight(16);
+            textYayasan.setWidth(455);
+            textYayasan.setHeight(15);
             textYayasan.setFontSize(10f);
             textYayasan.setBold(true);
             textYayasan.setHorizontalTextAlign(HorizontalTextAlignEnum.CENTER);
@@ -160,9 +155,9 @@ public class CetakRapor {
             JRDesignStaticText textKop = new JRDesignStaticText();
             textKop.setText("PKBM ALIMMUTAMAD");
             textKop.setX(75);
-            textKop.setY(16);
-            textKop.setWidth(450);
-            textKop.setHeight(24);
+            textKop.setY(15);
+            textKop.setWidth(455);
+            textKop.setHeight(22);
             textKop.setFontSize(16f);
             textKop.setBold(true);
             textKop.setForecolor(new Color(15, 45, 90));
@@ -170,19 +165,19 @@ public class CetakRapor {
             title.addElement(textKop);
 
             JRDesignStaticText textAlamat = new JRDesignStaticText();
-            textAlamat.setText("Program Pendidikan Kesetaraan Paket B (Setara SMP) & Paket C (Setara SMA)\n"
-                    + "Kabupaten Kuningan, Jawa Barat • Email: info@pkbmalimmutamad.sch.id");
+            textAlamat.setText("RT.008/RW.002, Dusun Manis, Jambar, Kec. Nusaherang, Kabupaten Kuningan, Jawa Barat 45563\n"
+                    + "Program Pendidikan Kesetaraan Paket B & Paket C • Email: pkbmalimmutamad@gmail.com");
             textAlamat.setX(75);
-            textAlamat.setY(40);
-            textAlamat.setWidth(450);
-            textAlamat.setHeight(26);
-            textAlamat.setFontSize(8.5f);
+            textAlamat.setY(38);
+            textAlamat.setWidth(455);
+            textAlamat.setHeight(28);
+            textAlamat.setFontSize(8f);
             textAlamat.setHorizontalTextAlign(HorizontalTextAlignEnum.CENTER);
             title.addElement(textAlamat);
 
             JRDesignLine lineTebal = new JRDesignLine();
             lineTebal.setX(0);
-            lineTebal.setY(72);
+            lineTebal.setY(73);
             lineTebal.setWidth(535);
             lineTebal.setHeight(0);
             lineTebal.getLinePen().setLineWidth(2f);
@@ -190,7 +185,7 @@ public class CetakRapor {
 
             JRDesignLine lineTipis = new JRDesignLine();
             lineTipis.setX(0);
-            lineTipis.setY(75);
+            lineTipis.setY(76);
             lineTipis.setWidth(535);
             lineTipis.setHeight(0);
             lineTipis.getLinePen().setLineWidth(0.75f);
@@ -199,7 +194,7 @@ public class CetakRapor {
             JRDesignStaticText textJudulRapor = new JRDesignStaticText();
             textJudulRapor.setText("LAPORAN HASIL BELAJAR PESERTA DIDIK (RAPOR)");
             textJudulRapor.setX(0);
-            textJudulRapor.setY(83);
+            textJudulRapor.setY(85);
             textJudulRapor.setWidth(535);
             textJudulRapor.setHeight(20);
             textJudulRapor.setFontSize(11.5f);
@@ -252,7 +247,7 @@ public class CetakRapor {
                     + "($F{nilai_akhir} >= 70 ? \"C\" : \"D\")))";
             addDetailCell(detail, expPredikat, 375, 60, 22, HorizontalTextAlignEnum.CENTER, 0);
 
-            String expKet = "$F{nilai_akhir} == null ? \"-\" : ($F{nilai_akhir} >= 75 ? \"Tuntas\" : \"Perlu Remedial\")";
+            String expKet = "$F{nilai_akhir} == null ? \"-\" : ($F{nilai_akhir} >= 75 ? \"Tuntas\" : \"Belum Tuntas\")";
             addDetailCell(detail, expKet, 435, 100, 22, HorizontalTextAlignEnum.CENTER, 0);
 
             ((JRDesignSection) design.getDetailSection()).addBand(detail);
@@ -275,12 +270,13 @@ public class CetakRapor {
             JRDesignExpression expCatatan = new JRDesignExpression();
             expCatatan.setText("\"Catatan Akademik: Rata-rata nilai \" + ($V{RATA_RATA} != null ? String.format(\"%.1f\", $V{RATA_RATA}) : \"0.0\") + \" - \" + "
                     + "($V{RATA_RATA} != null && $V{RATA_RATA} >= 80 ? \"Sangat Baik, pertahankan prestasi!\" : "
-                    + "($V{RATA_RATA} != null && $V{RATA_RATA} >= 70 ? \"Baik, tingkatkan lagi belajarnya!\" : \"Perlu bimbingan dan remedial.\"))");
+                    + "($V{RATA_RATA} != null && $V{RATA_RATA} >= 75 ? \"Baik, tingkatkan lagi belajarnya!\" : \"Belum tuntas, perlu peningkatan belajar.\"))");
             catatanBox.setExpression(expCatatan);
             summary.addElement(catatanBox);
 
+            // Tanda Tangan Kiri: Orang Tua / Wali Murid
             JRDesignStaticText ttdKiriAtas = new JRDesignStaticText();
-            ttdKiriAtas.setText("Mengetahui,\nGuru / Wali Kelas");
+            ttdKiriAtas.setText("Mengetahui,\nOrang Tua / Wali Murid");
             ttdKiriAtas.setX(20);
             ttdKiriAtas.setY(52);
             ttdKiriAtas.setWidth(180);
@@ -289,7 +285,8 @@ public class CetakRapor {
             ttdKiriAtas.setHorizontalTextAlign(HorizontalTextAlignEnum.CENTER);
             summary.addElement(ttdKiriAtas);
 
-            JRDesignTextField ttdKiriNama = new JRDesignTextField();
+            JRDesignStaticText ttdKiriNama = new JRDesignStaticText();
+            ttdKiriNama.setText("( ......................................... )");
             ttdKiriNama.setX(20);
             ttdKiriNama.setY(120);
             ttdKiriNama.setWidth(180);
@@ -297,11 +294,9 @@ public class CetakRapor {
             ttdKiriNama.setFontSize(9.5f);
             ttdKiriNama.setBold(true);
             ttdKiriNama.setHorizontalTextAlign(HorizontalTextAlignEnum.CENTER);
-            JRDesignExpression expGuru = new JRDesignExpression();
-            expGuru.setText("$P{NAMA_Guru} != null && $P{NAMA_Guru}.length() > 0 ? $P{NAMA_Guru} : \"( ......................................... )\"");
-            ttdKiriNama.setExpression(expGuru);
             summary.addElement(ttdKiriNama);
 
+            // Tanda Tangan Kanan: Kepala PKBM Alimmutamad
             JRDesignTextField ttdKananAtas = new JRDesignTextField();
             ttdKananAtas.setX(325);
             ttdKananAtas.setY(45);
@@ -334,29 +329,9 @@ public class CetakRapor {
             String tanggalHariIni = sdf.format(new Date());
 
             String namaKepala = "";
-            String namaGuru = "";
-            String paketSiswa = "";
-
-            try (java.sql.PreparedStatement ps = conn.prepareStatement("SELECT paket FROM users WHERE username = ?")) {
-                ps.setString(1, nisnSiswa);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (rs.next()) paketSiswa = rs.getString("paket");
-                }
-            }
-
             try (Statement stmt = conn.createStatement();
                  ResultSet rs = stmt.executeQuery("SELECT nama FROM users WHERE role = 'Kepala' LIMIT 1")) {
                 if (rs.next()) namaKepala = rs.getString("nama");
-            }
-
-            if (paketSiswa != null && !paketSiswa.isEmpty()) {
-                try (java.sql.PreparedStatement ps = conn.prepareStatement(
-                        "SELECT nama FROM users WHERE role = 'Guru' AND paket = ? LIMIT 1")) {
-                    ps.setString(1, paketSiswa);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (rs.next()) namaGuru = rs.getString("nama");
-                    }
-                }
             }
 
             Map<String, Object> parameter = new HashMap<>();
@@ -364,7 +339,6 @@ public class CetakRapor {
             parameter.put("TANGGAL_CETAK", tanggalHariIni);
             parameter.put("LOGO_PKBM", logoStream);
             parameter.put("NAMA_KEPALA", namaKepala);
-            parameter.put("NAMA_Guru", namaGuru);
 
             JasperReport jasperReport = JasperCompileManager.compileReport(design);
             return JasperFillManager.fillReport(jasperReport, parameter, conn);

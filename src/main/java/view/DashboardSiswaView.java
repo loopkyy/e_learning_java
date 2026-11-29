@@ -5,10 +5,11 @@ import model.DataAkademik;
 import model.SesiLogin;
 
 public class DashboardSiswaView extends javax.swing.JFrame {
-private StatCard cardModulSiswa;
-private StatCard cardTugasSiswa;
-private StatCard cardKehadiranSiswa;
-private GrafikSiswaPanel grafikSiswaUtama;
+    private StatCard cardModulSiswa;
+    private StatCard cardTugasSiswa;
+    private StatCard cardKehadiranSiswa;
+    private GrafikSiswaPanel grafikSiswaUtama;
+
     public DashboardSiswaView() {
         initComponents();      
         this.setLocationRelativeTo(null);
@@ -130,145 +131,153 @@ private GrafikSiswaPanel grafikSiswaUtama;
     }
 
     private void setupDashboardSiswa2D() {
-    pageDashboard.removeAll();
-    pageDashboard.setLayout(new java.awt.BorderLayout(0, 20));
-    pageDashboard.setBackground(new java.awt.Color(248, 250, 252));
+        pageDashboard.removeAll();
+        pageDashboard.setLayout(new java.awt.BorderLayout(0, 20));
+        pageDashboard.setBackground(new java.awt.Color(248, 250, 252));
 
-    javax.swing.JPanel panelTopCards = new javax.swing.JPanel(new java.awt.GridLayout(1, 3, 20, 0));
-    panelTopCards.setOpaque(false);
-    panelTopCards.setPreferredSize(new java.awt.Dimension(1000, 185));
+        javax.swing.JPanel panelTopCards = new javax.swing.JPanel(new java.awt.GridLayout(1, 3, 20, 0));
+        panelTopCards.setOpaque(false);
+        panelTopCards.setPreferredSize(new java.awt.Dimension(1000, 185));
 
-    cardModulSiswa = new StatCard("Modul Pembelajaran", StatCard.Tipe.SISWA, new java.awt.Color(37, 99, 235));
-    cardModulSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-    cardModulSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent e) {
-            btnMateri.doClick();
-        }
-    });
-    panelTopCards.add(cardModulSiswa);
-
-    cardTugasSiswa = new StatCard("Progres Tugas Saya", StatCard.Tipe.GURU, new java.awt.Color(234, 88, 12));
-    cardTugasSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-    cardTugasSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent e) {
-            btnTugas.doClick();
-        }
-    });
-    panelTopCards.add(cardTugasSiswa);
-
-    cardKehadiranSiswa = new StatCard("Tingkat Kehadiran", StatCard.Tipe.NILAI, new java.awt.Color(16, 185, 129));
-    cardKehadiranSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-    cardKehadiranSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent e) {
-            btnAbsensi.doClick();
-        }
-    });
-    panelTopCards.add(cardKehadiranSiswa);
-
-    grafikSiswaUtama = new GrafikSiswaPanel();
-
-    pageDashboard.add(panelTopCards, java.awt.BorderLayout.NORTH);
-    pageDashboard.add(grafikSiswaUtama, java.awt.BorderLayout.CENTER);
-    pageDashboard.revalidate();
-    pageDashboard.repaint();
-}
-
-public void refreshStatistikDashboardSiswa() {
-    String paketAktif = model.SesiLogin.TINGKAT_AKTIF;
-    String nisnAktif = model.SesiLogin.USERNAME_AKTIF;
-
-    // 1. Hitung total modul sesuai paket siswa
-    int jmlModul = 0;
-    try {
-        jmlModul = dao.ModulDAO.getByPaket(paketAktif).size();
-    } catch (Exception e) {}
-
-    // 2. Hitung tugas dari tabel tugas siswa
-    int totalTugas = tableTugas != null ? tableTugas.getRowCount() : 0;
-    int tugasSelesai = 0;
-    if (tableTugas != null) {
-        for (int i = 0; i < totalTugas; i++) {
-            Object st = tableTugas.getValueAt(i, 3);
-            if (st != null && (st.toString().toLowerCase().contains("selesai")
-                    || st.toString().toLowerCase().contains("dikumpul")
-                    || st.toString().toLowerCase().contains("dinilai"))) {
-                tugasSelesai++;
+        cardModulSiswa = new StatCard("Modul Pembelajaran", StatCard.Tipe.SISWA, new java.awt.Color(37, 99, 235));
+        cardModulSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        cardModulSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                btnMateri.doClick();
             }
-        }
+        });
+        panelTopCards.add(cardModulSiswa);
+
+     cardTugasSiswa = new StatCard("Progres Tugas Saya", StatCard.Tipe.TUGAS, new java.awt.Color(234, 88, 12));
+        cardTugasSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        cardTugasSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                btnTugas.doClick();
+            }
+        });
+        panelTopCards.add(cardTugasSiswa);
+
+        cardKehadiranSiswa = new StatCard("Tingkat Kehadiran", StatCard.Tipe.NILAI, new java.awt.Color(16, 185, 129));
+        cardKehadiranSiswa.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+        cardKehadiranSiswa.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                btnAbsensi.doClick();
+            }
+        });
+        panelTopCards.add(cardKehadiranSiswa);
+
+        grafikSiswaUtama = new GrafikSiswaPanel();
+
+        pageDashboard.add(panelTopCards, java.awt.BorderLayout.NORTH);
+        pageDashboard.add(grafikSiswaUtama, java.awt.BorderLayout.CENTER);
+        pageDashboard.revalidate();
+        pageDashboard.repaint();
     }
 
-    // 3. Hitung ujian dari tabel ujian siswa
-    int totalUjian = tableUjian != null ? tableUjian.getRowCount() : 0;
-    int ujianSelesai = 0;
-    if (tableUjian != null) {
-        for (int i = 0; i < totalUjian; i++) {
-            Object st = tableUjian.getValueAt(i, 3);
-            if (st != null && (st.toString().toLowerCase().contains("selesai")
-                    || st.toString().toLowerCase().contains("dinilai"))) {
-                ujianSelesai++;
-            }
-        }
-    }
+    public void refreshStatistikDashboardSiswa() {
+        String paketAktif = model.SesiLogin.TINGKAT_AKTIF;
+        String nisnAktif = model.SesiLogin.USERNAME_AKTIF;
 
-    // 4. Hitung kehadiran pribadi siswa dari AbsensiDAO
-    int hadir = 0, totalAbsen = 0;
-    try {
-        for (model.AbsensiModel a : dao.AbsensiDAO.getAllSiswa()) {
-            if (nisnAktif != null && nisnAktif.equals(a.getNisn())) {
-                totalAbsen++;
-                if ("HADIR".equalsIgnoreCase(a.getStatusSiswa())) {
-                    hadir++;
+        // 1. Hitung total modul sesuai paket siswa
+        int jmlModul = 0;
+        try {
+            jmlModul = dao.ModulDAO.getByPaket(paketAktif).size();
+        } catch (Exception e) {}
+
+       // 2. Hitung tugas dari tabel tugas siswa
+        int totalTugas = tableTugas != null ? tableTugas.getRowCount() : 0;
+        int tugasSelesai = 0;
+        if (tableTugas != null && tableTugas.getColumnCount() > 0) {
+            int colStatusTugas = tableTugas.getColumnCount() - 1;
+            for (int i = 0; i < totalTugas; i++) {
+                Object st = tableTugas.getValueAt(i, colStatusTugas);
+                if (st != null) {
+                    String status = st.toString().toLowerCase();
+                    if (!status.contains("belum") && (status.contains("selesai")
+                            || status.contains("dikumpul")
+                            || status.contains("dinilai")
+                            || status.contains("sudah"))) {
+                        tugasSelesai++;
+                    }
                 }
             }
         }
-    } catch (Exception e) {}
 
-    double pctTugas = totalTugas > 0 ? (double) tugasSelesai / totalTugas : 0.0;
-    double pctHadir = totalAbsen > 0 ? (double) hadir / totalAbsen : 0.0;
+        // 3. Hitung ujian dari tabel ujian siswa
+        int totalUjian = tableUjian != null ? tableUjian.getRowCount() : 0;
+        int ujianSelesai = 0;
+        if (tableUjian != null && tableUjian.getColumnCount() > 0) {
+            int colStatusUjian = tableUjian.getColumnCount() - 1;
+            for (int i = 0; i < totalUjian; i++) {
+                Object st = tableUjian.getValueAt(i, colStatusUjian);
+                if (st != null) {
+                    String status = st.toString().toLowerCase();
+                    if (!status.contains("belum") && (status.contains("selesai")
+                            || status.contains("dinilai")
+                            || status.contains("sudah"))) {
+                        ujianSelesai++;
+                    }
+                }
+            }
+        }
 
-    if (cardModulSiswa != null) {
-        cardModulSiswa.setData(
-                jmlModul + " Bab",
-                "Tersedia di " + (paketAktif != null ? paketAktif : "Kelas"),
-                Math.min(1.0, (double) jmlModul / Math.max(10, jmlModul))
-        );
+        // 4. Hitung kehadiran pribadi siswa dari AbsensiDAO
+        int hadir = 0, totalAbsen = 0;
+        try {
+            for (model.AbsensiModel a : dao.AbsensiDAO.getAllSiswa()) {
+                if (nisnAktif != null && nisnAktif.equals(a.getNisn())) {
+                    totalAbsen++;
+                    if ("HADIR".equalsIgnoreCase(a.getStatusSiswa())) {
+                        hadir++;
+                    }
+                }
+            }
+        } catch (Exception e) {}
+
+        double pctTugas = totalTugas > 0 ? (double) tugasSelesai / totalTugas : 0.0;
+        double pctHadir = totalAbsen > 0 ? (double) hadir / totalAbsen : 0.0;
+
+        if (cardModulSiswa != null) {
+            cardModulSiswa.setData(
+                    jmlModul + " Bab",
+                    "Tersedia di " + (paketAktif != null ? paketAktif : "Kelas"),
+                    Math.min(1.0, (double) jmlModul / Math.max(10, jmlModul))
+            );
+        }
+        if (cardTugasSiswa != null) {
+            cardTugasSiswa.setData(
+                    tugasSelesai + " / " + totalTugas,
+                    "Tugas selesai dikumpulkan",
+                    pctTugas
+            );
+        }
+        if (cardKehadiranSiswa != null) {
+            cardKehadiranSiswa.setData(
+                    String.format("%.0f%%", pctHadir * 100),
+                    hadir + " dari " + totalAbsen + " sesi hadir",
+                    pctHadir
+            );
+        }
+        if (grafikSiswaUtama != null) {
+            grafikSiswaUtama.setStatistikData(jmlModul, tugasSelesai, totalTugas, ujianSelesai, totalUjian, hadir, totalAbsen);
+        }
     }
-    if (cardTugasSiswa != null) {
-        cardTugasSiswa.setData(
-                tugasSelesai + " / " + totalTugas,
-                "Tugas selesai dikumpulkan",
-                pctTugas
-        );
-    }
-    if (cardKehadiranSiswa != null) {
-        cardKehadiranSiswa.setData(
-                String.format("%.0f%%", pctHadir * 100),
-                hadir + " dari " + totalAbsen + " sesi hadir",
-                pctHadir
-        );
-    }
-    if (grafikSiswaUtama != null) {
-        grafikSiswaUtama.setStatistikData(jmlModul, tugasSelesai, totalTugas, ujianSelesai, totalUjian, hadir, totalAbsen);
-    }
-}
+
     public void updateStatusRaport() {
         boolean sudahTerbit = model.DataAkademik.isRaportDiterbitkan();
         btnRaport.setVisible(sudahTerbit);
         panelSidebar.revalidate();
         panelSidebar.repaint();
     }
-    // =========================================================
 
     private javax.swing.ImageIcon gantiWarnaIkon(String namaFile, java.awt.Color warnaBaru) {
         return util.IconHelper.gantiWarnaIkon(namaFile, warnaBaru);
     }
+
     // GETTER METHODS - ENCAPSULATION
-    // [PBO: Encapsulation] Method publik untuk mengakses komponen private
-    // yang dibutuhkan oleh Controller
-    
     public javax.swing.JComboBox<String> getComboxMapel() { 
         return cbxMapel; 
     }
@@ -284,9 +293,10 @@ public void refreshStatistikDashboardSiswa() {
     public javax.swing.JTable getTableTugas() { 
         return tableTugas; 
     }
+
     public javax.swing.JButton getBtnKerjakanTugas() { 
-    return btnKerjakanTugas; 
-}
+        return btnKerjakanTugas; 
+    }
     
     public javax.swing.JPanel getPanelAksiTugas() { 
         return panelAksiTugas; 
